@@ -1,0 +1,26 @@
+name: 'retail_analytics'
+version: '1.0.0'
+config-version: 2
+
+profile: 'retail_analytics'
+
+model-paths:   ["models"]
+seed-paths:    ["seeds"]
+macro-paths:   ["macros"]
+test-paths:    ["tests"]
+snapshot-paths:["snapshots"]
+target-path:   "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  retail_analytics:
+    staging:
+      +materialized: view      # Lightweight — just clean/rename STAGING tables
+      +schema: staging         # → RETAIL_DB.STAGING (or DEV_STAGING in dev)
+    marts:
+      +materialized: table     # Default. fct_orders overrides to incremental.
+      +schema: marts
+
+vars:
+  dim_date_start: '2024-01-01'
+  dim_date_end:   '2027-12-31'

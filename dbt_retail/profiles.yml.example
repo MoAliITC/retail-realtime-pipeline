@@ -1,0 +1,41 @@
+# Copy this to ~/.dbt/profiles.yml  — never commit the real file.
+
+retail_analytics:
+  target: dev
+  outputs:
+
+    # ── LOCAL DEV ──────────────────────────────────────────────────────────
+    dev:
+      type: snowflake
+      account:   <your_account>.<region>   # e.g. xy12345.us-east-1
+      user:      <your_user>
+      password:  <your_password>
+      role:      TRANSFORMER
+      warehouse: RETAIL_WH
+      database:  RETAIL_DB
+      schema:    DEV                       # → RETAIL_DB.DEV_STAGING / DEV_MARTS
+      threads:   4
+
+    # ── CI (Jenkins PR builds — isolated per branch) ───────────────────────
+    ci:
+      type: snowflake
+      account:   "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user:      "{{ env_var('SNOWFLAKE_USER') }}"
+      password:  "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role:      TRANSFORMER
+      warehouse: RETAIL_WH
+      database:  RETAIL_DB
+      schema:    "CI_{{ env_var('BRANCH_NAME', 'local') | replace('/', '_') | upper }}"
+      threads:   4
+
+    # ── PROD (Jenkins main-branch deploys) ────────────────────────────────
+    prod:
+      type: snowflake
+      account:   "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user:      "{{ env_var('SNOWFLAKE_USER') }}"
+      password:  "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role:      TRANSFORMER
+      warehouse: RETAIL_WH
+      database:  RETAIL_DB
+      schema:    PROD
+      threads:   8
